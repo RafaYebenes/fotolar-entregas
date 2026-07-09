@@ -28,7 +28,7 @@ router.get('/whatsapp-qr', (req, res) => {
     if (estado === 'conectado') {
         return res.send(`<!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta http-equiv="refresh" content="10"><title>WhatsApp Admin</title>
+<head><meta charset="UTF-8"><meta http-equiv="refresh" content="10"><link rel="icon" type="image/png" href="/favicon.png"><title>WhatsApp Admin</title>
 <style>${baseStyle}
 .card{border-top-color:var(--success)}
 h2{color:var(--success-hover)}</style></head>
@@ -43,7 +43,7 @@ h2{color:var(--success-hover)}</style></head>
     if (!qr) {
         return res.send(`<!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta http-equiv="refresh" content="5"><title>WhatsApp Admin</title>
+<head><meta charset="UTF-8"><meta http-equiv="refresh" content="5"><link rel="icon" type="image/png" href="/favicon.png"><title>WhatsApp Admin</title>
 <style>${baseStyle}</style></head>
 <body><div class="card">
   <h2>⏳ Iniciando WhatsApp...</h2>
@@ -54,7 +54,7 @@ h2{color:var(--success-hover)}</style></head>
 
     res.send(`<!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta http-equiv="refresh" content="30"><title>WhatsApp QR - Fotolar Admin</title>
+<head><meta charset="UTF-8"><meta http-equiv="refresh" content="30"><link rel="icon" type="image/png" href="/favicon.png"><title>WhatsApp QR - Fotolar Admin</title>
 <style>${baseStyle}
 img{margin:16px 0;border-radius:12px;border:1px solid var(--border);padding:8px;background:#fff}
 .estado{display:inline-block;padding:4px 14px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--primary-light);color:var(--primary-hover)}</style></head>

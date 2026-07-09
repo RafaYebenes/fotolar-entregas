@@ -1,7 +1,7 @@
 // Configuración de Precios de Impresión (en Euros por unidad — precios base fotolar.es)
 export const SIZE_PRICES = {
-    '9x13':  0.28,
-    '10x15': 0.30,
+    '9x13':  0.50,
+    '10x15': 0.60,
     '13x18': 0.80,
     '15x20': 0.88,
     '20x20': 1.50,
@@ -171,6 +171,33 @@ export function restartOrder() {
 
 // selectores de conveniencia
 
+export function getSizeCopies(size) {
+    let count = 0;
+    appState.files.forEach(item => {
+        if (item.size === size) {
+            count += item.quantity;
+        }
+    });
+    return count;
+}
+
+export function getUnitPrice(size, totalQuantity = getSizeCopies(size)) {
+    if (size === '9x13') {
+        if (totalQuantity >= 100) return 0.18;
+        if (totalQuantity >= 50) return 0.26;
+        if (totalQuantity >= 6) return 0.28;
+        return 0.50;
+    }
+    if (size === '10x15') {
+        if (totalQuantity >= 250) return 0.17;
+        if (totalQuantity >= 100) return 0.20;
+        if (totalQuantity >= 50) return 0.28;
+        if (totalQuantity >= 6) return 0.30;
+        return 0.60;
+    }
+    return SIZE_PRICES[size] || 0.25;
+}
+
 export function getTotals() {
     let totalPhotos = appState.files.length;
     let totalCopies = 0;
@@ -178,7 +205,7 @@ export function getTotals() {
     
     appState.files.forEach(item => {
         totalCopies += item.quantity;
-        const unitPrice = SIZE_PRICES[item.size] || 0.25;
+        const unitPrice = getUnitPrice(item.size);
         totalPrice += unitPrice * item.quantity;
     });
     

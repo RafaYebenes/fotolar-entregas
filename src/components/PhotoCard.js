@@ -1,13 +1,23 @@
-import { SIZE_PRICES, deleteFile, updateFileSize, updateFileQuantity } from '../state.js';
+import { SIZE_PRICES, deleteFile, updateFileSize, updateFileQuantity, getUnitPrice } from '../state.js';
 
 export function createPhotoCard(item) {
     const card = document.createElement('div');
     card.className = 'photo-card';
     card.setAttribute('data-id', item.id);
     
-    const unitPrice = SIZE_PRICES[item.size] || 0.25;
+    const unitPrice = getUnitPrice(item.size);
     const price = unitPrice * item.quantity;
     
+    const p9x13 = getUnitPrice('9x13');
+    const p10x15 = getUnitPrice('10x15');
+    const p13x18 = getUnitPrice('13x18');
+    const p15x20 = getUnitPrice('15x20');
+    const p20x20 = getUnitPrice('20x20');
+    const p20x25 = getUnitPrice('20x25');
+    const p20x30 = getUnitPrice('20x30');
+    const p30x30 = getUnitPrice('30x30');
+    const p30x40 = getUnitPrice('30x40');
+
     card.innerHTML = `
         <div class="photo-preview-container">
             <img src="${item.previewUrl}" alt="${item.name}" class="photo-preview">
@@ -21,20 +31,20 @@ export function createPhotoCard(item) {
                 <div class="select-wrapper">
                     <label>Tamaño</label>
                     <select class="select-input size-select">
-                        <option value="9x13"  ${item.size === '9x13'  ? 'selected' : ''}>9x13 cm (0,28€)</option>
-                        <option value="10x15" ${item.size === '10x15' ? 'selected' : ''}>10x15 cm (0,30€)</option>
-                        <option value="13x18" ${item.size === '13x18' ? 'selected' : ''}>13x18 cm (0,80€)</option>
-                        <option value="15x20" ${item.size === '15x20' ? 'selected' : ''}>15x20 cm (0,88€)</option>
-                        <option value="20x20" ${item.size === '20x20' ? 'selected' : ''}>20x20 cm (1,50€)</option>
-                        <option value="20x25" ${item.size === '20x25' ? 'selected' : ''}>20x25 cm (2,50€)</option>
-                        <option value="20x30" ${item.size === '20x30' ? 'selected' : ''}>20x30 cm (3,00€)</option>
-                        <option value="30x30" ${item.size === '30x30' ? 'selected' : ''}>30x30 cm (4,00€)</option>
-                        <option value="30x40" ${item.size === '30x40' ? 'selected' : ''}>30x40 cm (4,99€)</option>
+                        <option value="9x13"  ${item.size === '9x13'  ? 'selected' : ''}>9x13 cm (${p9x13.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="10x15" ${item.size === '10x15' ? 'selected' : ''}>10x15 cm (${p10x15.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="13x18" ${item.size === '13x18' ? 'selected' : ''}>13x18 cm (${p13x18.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="15x20" ${item.size === '15x20' ? 'selected' : ''}>15x20 cm (${p15x20.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="20x20" ${item.size === '20x20' ? 'selected' : ''}>20x20 cm (${p20x20.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="20x25" ${item.size === '20x25' ? 'selected' : ''}>20x25 cm (${p20x25.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="20x30" ${item.size === '20x30' ? 'selected' : ''}>20x30 cm (${p20x30.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="30x30" ${item.size === '30x30' ? 'selected' : ''}>30x30 cm (${p30x30.toFixed(2).replace('.', ',')}€)</option>
+                        <option value="30x40" ${item.size === '30x40' ? 'selected' : ''}>30x40 cm (${p30x40.toFixed(2).replace('.', ',')}€)</option>
                     </select>
                 </div>
             </div>
             <div class="quantity-section">
-                <span class="item-price">${price.toFixed(2)} €</span>
+                <span class="item-price">${price.toFixed(2).replace('.', ',')} €</span>
                 <div class="quantity-controls">
                     <button type="button" class="btn-qty btn-qty-minus">-</button>
                     <span class="qty-val">${item.quantity}</span>

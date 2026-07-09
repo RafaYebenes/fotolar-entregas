@@ -1,4 +1,4 @@
-import { getState, setClientInfo, setOrderDetails, SIZE_LABELS, SIZE_PRICES } from '../state.js';
+import { getState, setClientInfo, setOrderDetails, SIZE_LABELS, SIZE_PRICES, getUnitPrice } from '../state.js';
 import { showLoader, updateLoaderProgress, hideLoader } from './LoaderOverlay.js';
 
 let elContactModal = null;
@@ -38,7 +38,7 @@ export function openOrderFormModal() {
     state.files.forEach(item => {
         if (!sizeGroups[item.size]) sizeGroups[item.size] = { count: 0, price: 0 };
         sizeGroups[item.size].count += item.quantity;
-        const unitPrice = SIZE_PRICES[item.size] || 0.30;
+        const unitPrice = getUnitPrice(item.size);
         const itemPrice = unitPrice * item.quantity;
         sizeGroups[item.size].price += itemPrice;
         totalPrice += itemPrice;
@@ -69,8 +69,12 @@ async function handleOrderSubmit(e) {
     const clientName = elInputName.value.trim();
     const clientPhone = elInputPhone.value.trim();
 
-    if (!clientName) { elInputName.focus(); return; }
-    if (!clientPhone) { elInputPhone.focus(); return; }
+    // Validar teléfono: obligatorio y formato numérico de 9 a 12 dígitos
+    const phonePattern = /^[0-9]{9,12}$/;
+    if (!clientPhone || !phonePattern.test(clientPhone)) {
+        elInputPhone.focus();
+        return;
+    }
 
     const state = getState();
     if (state.files.length === 0) return;
@@ -83,15 +87,32 @@ async function handleOrderSubmit(e) {
 
     showLoader('Enviando fotos...', 'Preparando archivos para enviar por WhatsApp...', 5);
 
-    // Construir FormData con todos los archivos
+    // Construir FormData con todos los archivos y metadata estructurada
     const formData = new FormData();
-    formData.append('orderCode', orderCode);
-    formData.append('nota', `Pedido ${orderCode} — ${clientName} — Tel: ${clientPhone}`);
-    for (const item of state.files) {
-        for (let i = 0; i < item.quantity; i++) {
-            formData.append('files', item.file, item.name);
-        }
-    }
+    formData.append('cod_reserva', orderCode);
+    formData.append('nombre', clientName);
+    formData.append('telefono', clientPhone);
+
+    const fotos = [];
+    state.files.forEach((item, index) => {
+        const seq = (index + 1).toString().padStart(3, '0');
+        const cod_foto = `${orderCode}_${seq}`;
+        
+        fotos.push({
+            cod_foto,
+            cantidad: item.quantity,
+            tamaño: item.size
+        });
+
+        // Conservar la extensión original
+        const parts = item.name.split('.');
+        const ext = parts.length > 1 ? parts.pop() : 'jpg';
+        const zipFileName = `${cod_foto}.${ext}`;
+
+        formData.append('files', item.file, zipFileName);
+    });
+
+    formData.append('fotos', JSON.stringify(fotos));
 
     updateLoaderProgress(20, 'Subiendo fotos al servidor...');
 

@@ -41,5 +41,5 @@ export function hideLoader() {
     if (!elLoaderOverlay) return;
     elLoaderOverlay.classList.remove('active');
     // Limpiar logs del loader
-    elLoaderFilesList.innerHTML = 'Iniciando compresión...';
+    elLoaderFilesList.innerHTML = 'Preparando envío...';
 }

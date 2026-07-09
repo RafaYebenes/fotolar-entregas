@@ -30,7 +30,7 @@ export function initSuccessScreen() {
             
             // Configurar textos en el ticket
             elTicketOrderCode.textContent = state.orderCode;
-            elTicketName.textContent = state.client.name;
+            elTicketName.textContent = state.client.name || 'No provisto';
             elTicketCopies.textContent = `${totalPhotos} fotos / ${totalCopies} copias`;
             elTicketPrice.textContent = `${totalPrice.toFixed(2).replace('.', ',')} €`;
 
@@ -147,16 +147,18 @@ function saveTicketAsPdf(orderCode) {
 
 function sendTicketByEmail(name, email, phone, totalPhotos, totalCopies, totalPrice, orderCode) {
     const subject = `Reserva de Impresión Fotolar - Código: ${orderCode}`;
+    const displayName = name ? name.trim() : 'Cliente';
+    const clientDisplay = name ? name.trim() : 'No provisto';
     
     const body = `==================================================
 TICKET DE RESERVA - FOTOLAR CÓRDOBA
 ==================================================
-Hola ${name},
+Hola ${displayName},
 
 Aquí tienes los detalles de tu reserva de impresión de fotos.
 
 🏷️ Código de Reserva: ${orderCode}
-👤 Cliente: ${name}
+👤 Cliente: ${clientDisplay}
 📞 Teléfono: ${phone}
 📧 Correo electrónico: ${email}
 📥 Total Fotos / Copias: ${totalPhotos} fotos / ${totalCopies} copias

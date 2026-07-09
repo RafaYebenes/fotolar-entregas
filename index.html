@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Subida de Fotos - Fotolar Córdoba | Impresión Profesional</title>
     <meta name="description"
-        content="Sube tus fotos de forma automática al entrar en nuestra tienda Fotolar Córdoba. Personaliza tus tamaños de impresión y envíalas por WhatsApp en un archivo ZIP al instante.">
+        content="Sube tus fotos de forma automática al entrar en nuestra tienda Fotolar Córdoba. Personaliza tus tamaños de impresión y envíalas por WhatsApp al instante.">
     <link rel="stylesheet" href="/src/style.css">
+    <link rel="icon" type="image/png" href="/favicon.png">
 
     <!-- JSZip Library from CDN (for client-side zipping of photos) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -35,7 +36,7 @@
         <section class="welcome-section" id="welcome-section">
             <h1 class="welcome-title">Imprime tus <span>Fotos</span></h1>
             <p class="welcome-desc">Carga tu galería, selecciona el tamaño de impresión y recíbelas en el mostrador tras
-                enviárnoslas en un archivo ZIP por WhatsApp.</p>
+                enviárnoslas por WhatsApp.</p>
 
             <!-- Zona de Carga / Drag and Drop -->
             <div class="upload-zone" id="drop-zone">
@@ -70,7 +71,7 @@
         <section class="success-section" id="success-section" style="display: none;">
             <div class="success-icon-container">✓</div>
             <h1 class="success-title">¡Envío Completado!</h1>
-            <p class="success-desc">Tus fotos se han comprimido y enviado de forma transparente a nuestro mostrador de
+            <p class="success-desc">Tus fotos se han enviado de forma transparente a nuestro mostrador de
                 impresión en la tienda. A continuación tienes tu ticket de reserva.</p>
 
             <!-- Ticket de Recogida -->
@@ -153,8 +154,8 @@
             </div>
             <form id="order-form">
                 <div class="form-group">
-                    <label for="input-name">Nombre completo *</label>
-                    <input type="text" id="input-name" class="form-control" placeholder="Nombre y apellidos" required
+                    <label for="input-name">Nombre completo</label>
+                    <input type="text" id="input-name" class="form-control" placeholder="Nombre y apellidos (opcional)"
                         autocomplete="name">
                 </div>
                 <div class="form-group">
@@ -162,31 +163,6 @@
                     <input type="tel" id="input-phone" class="form-control" inputmode="numeric"
                         placeholder="600 123 456" required pattern="[0-9]{9,12}">
                 </div>
-                <div class="form-group">
-                    <label>Canal de envío *</label>
-                    <div style="display: flex; gap: 12px; margin-top: 6px;">
-                        <label
-                            style="flex: 1; border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500;">
-                            <input type="radio" name="send-channel" value="whatsapp" checked>
-                            <span>WhatsApp</span>
-                        </label>
-                        <label
-                            style="flex: 1; border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500;">
-                            <input type="radio" name="send-channel" value="email">
-                            <span>Email</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group" id="group-email" style="display: none;">
-                    <label for="input-email">Correo electrónico *</label>
-                    <input type="email" id="input-email" class="form-control" placeholder="tu-correo@email.com">
-                </div>
-                <div class="form-group" id="group-notes">
-                    <label for="input-notes">Notas para la impresión (opcional)</label>
-                    <textarea id="input-notes" class="form-control" rows="2"
-                        placeholder="Ej: ¿Podéis poner bordes blancos?"></textarea>
-                </div>
-
                 <!-- Caja de resumen en el Modal -->
                 <div class="summary-box">
                     <div id="summary-items-list">
@@ -199,7 +175,7 @@
                 </div>
 
                 <button type="submit" class="btn-submit">
-                    Comprimir y Pedir
+                    Enviar
                 </button>
             </form>
         </div>
@@ -210,8 +186,7 @@
         <div class="loader-card">
             <div class="loader-spinner"></div>
             <h3 class="loader-title" id="loader-title">Procesando tus fotos...</h3>
-            <p class="loader-desc" id="loader-desc">Comprimiendo imágenes localmente en el dispositivo para un envío
-                rápido.</p>
+            <p class="loader-desc" id="loader-desc">Preparando imágenes para un envío rápido.</p>
 
             <div class="progress-bar-container">
                 <div class="progress-bar-fill" id="progress-bar-fill"></div>
@@ -220,7 +195,7 @@
 
             <!-- Lista de ficheros siendo procesados -->
             <div class="loader-files-list" id="loader-files-list">
-                Iniciando compresión...
+                Iniciando envío...
             </div>
         </div>
     </div>

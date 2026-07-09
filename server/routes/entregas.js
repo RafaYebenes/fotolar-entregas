@@ -2,6 +2,7 @@ import { Router } from 'express'
 import multer from 'multer'
 import archiver from 'archiver'
 import { sendZip, getStatus } from '../services/whatsappService.js'
+import { buildWhatsAppMessage, buildInstructionsText } from '../utils/whatsappHelper.js'
 
 const router = Router()
 const upload = multer({ storage: multer.memoryStorage() })
@@ -23,8 +24,37 @@ router.post('/whatsapp', upload.array('files'), async (req, res) => {
         })
     }
 
-    const nota = req.body?.nota || null
-    const orderCode = req.body?.orderCode || 'FL-0000'
+    const cod_reserva = req.body?.cod_reserva || req.body?.orderCode || 'FL-0000'
+    const nombre = req.body?.nombre || ''
+    const telefono = req.body?.telefono || ''
+    const fotos = req.body?.fotos || null
+
+    let nota = null
+    let instructionsContent = null
+    if (cod_reserva && telefono && fotos) {
+        try {
+            const fotosArray = JSON.parse(fotos)
+            nota = buildWhatsAppMessage({
+                cod_reserva,
+                nombre,
+                telefono
+            })
+            instructionsContent = buildInstructionsText({
+                cod_reserva,
+                nombre,
+                telefono,
+                fotos: fotosArray
+            })
+        } catch (err) {
+            console.error('[WA] Error al parsear metadata de fotos:', err)
+        }
+    }
+
+    if (!nota) {
+        nota = req.body?.nota || null
+    }
+
+    const orderCode = cod_reserva
     const now = new Date()
     const ts = now.toISOString().replace(/[-:T]/g, '').slice(0, 15)
 
@@ -36,7 +66,7 @@ router.post('/whatsapp', upload.array('files'), async (req, res) => {
         for (let i = 0; i < parts.length; i++) {
             const partLabel = parts.length > 1 ? `_parte${i + 1}de${parts.length}` : ''
             const filename = `fotolar_${ts}${partLabel}.zip`
-            const zipBuffer = await buildZip(parts[i])
+            const zipBuffer = await buildZip(parts[i], instructionsContent)
             const zipMB = (zipBuffer.length / 1024 / 1024).toFixed(1)
 
             console.log(`[WA] Enviando ${filename} (${zipMB} MB)...`)
@@ -94,7 +124,7 @@ function splitFilesIntoParts(files, maxBytes) {
     return parts
 }
 
-function buildZip(files) {
+function buildZip(files, instructionsContent) {
     return new Promise((resolve, reject) => {
         const archive = archiver('zip', { zlib: { level: 6 } })
         const chunks = []
@@ -102,6 +132,10 @@ function buildZip(files) {
         archive.on('data', chunk => chunks.push(chunk))
         archive.on('end', () => resolve(Buffer.concat(chunks)))
         archive.on('error', reject)
+
+        if (instructionsContent) {
+            archive.append(instructionsContent, { name: 'instrucciones_impresion.txt' })
+        }
 
         for (const file of files) {
             archive.append(file.buffer, { name: file.originalname })
