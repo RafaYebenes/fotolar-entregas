@@ -7,7 +7,7 @@ module.exports = {
             interpreter_args: '--experimental-vm-modules',
             env: {
                 NODE_ENV: 'production',
-                PORT: 3000
+                PORT: 3005
             },
             watch: false,
             max_memory_restart: '512M',

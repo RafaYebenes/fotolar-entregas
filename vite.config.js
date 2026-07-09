@@ -1,16 +1,22 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
-      },
-      '/admin': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  // Cargar variables de entorno del directorio actual
+  const env = loadEnv(mode, process.cwd(), '');
+  const port = env.PORT || 3005;
+
+  return {
+    server: {
+      proxy: {
+        '/api': {
+          target: `http://localhost:${port}`,
+          changeOrigin: true,
+        },
+        '/admin': {
+          target: `http://localhost:${port}`,
+          changeOrigin: true,
+        },
       },
     },
-  },
+  };
 });
