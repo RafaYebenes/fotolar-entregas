@@ -1,4 +1,5 @@
 import { getState, setClientInfo, setOrderDetails, SIZE_LABELS, SIZE_PRICES, getUnitPrice } from '../state.js';
+import { getFileTypeLabel } from '../utils/fileType.js';
 import { showLoader, updateLoaderProgress, hideLoader } from './LoaderOverlay.js';
 
 let elContactModal = null;
@@ -104,7 +105,9 @@ async function handleOrderSubmit(e) {
         fotos.push({
             cod_foto,
             cantidad: item.quantity,
-            tamaño: item.size
+            // El tamaño de impresión solo se envía para fotos; el resto va identificado por su tipo de archivo
+            tamaño: item.isPhoto ? item.size : null,
+            tipo: getFileTypeLabel(item.name)
         });
 
         // Conservar la extensión original

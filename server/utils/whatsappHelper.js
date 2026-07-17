@@ -20,15 +20,18 @@ export function buildWhatsAppMessage(datos) {
 
 /**
  * Builds the content for instructions.txt inside the ZIP file.
- * 
+ *
  * Format:
  * {cod_reserva} - {nombre}
  * {telefono}
- * 
+ *
  *   {cod_foto_1} x {cantidad} - {tamaño}
- *   {cod_foto_2} x {cantidad} - {tamaño}
+ *   {cod_foto_2} x {cantidad} - [{tipo}] (sin tamaño de impresión)
  *   ...
- * 
+ *
+ * Items without a print size (non-photo files, e.g. PDF/Word) show their
+ * file type instead so the shop doesn't attempt to print a photo size for them.
+ *
  * @param {Object} datos
  * @param {string} datos.cod_reserva
  * @param {string} datos.nombre
@@ -36,7 +39,8 @@ export function buildWhatsAppMessage(datos) {
  * @param {Array<Object>} datos.fotos
  * @param {string} datos.fotos[].cod_foto
  * @param {number|string} datos.fotos[].cantidad
- * @param {string} datos.fotos[].tamaño
+ * @param {string} [datos.fotos[].tamaño]
+ * @param {string} [datos.fotos[].tipo]
  * @returns {string} Formatted instructions content
  */
 export function buildInstructionsText(datos) {
@@ -56,7 +60,9 @@ export function buildInstructionsText(datos) {
             const cod = (foto.cod_foto || '').trim();
             const qty = String(foto.cantidad || 0).padStart(2, '0');
             const tam = (foto.tamaño || '').trim();
-            lines.push(`  ${cod} x ${qty} - ${tam}`);
+            const tipo = (foto.tipo || '').trim();
+            const detalle = tam ? tam : `[${tipo || 'Archivo'}] (sin tamaño de impresión)`;
+            lines.push(`  ${cod} x ${qty} - ${detalle}`);
         }
     }
 
