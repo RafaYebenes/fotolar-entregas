@@ -110,3 +110,16 @@ export async function sendZip(zipBuffer, filename, nota) {
         fileName: filename
     })
 }
+
+export async function sendTextMessage(jid, text) {
+    if (process.env.MOCK_WA === 'true') {
+        console.log(`[WA MOCK] sendTextMessage to ${jid}:\n${text}`)
+        return
+    }
+    if (connectionState !== 'conectado') {
+        throw new Error('WA_SESSION_UNAVAILABLE')
+    }
+    if (!jid) throw new Error('JID de destino no válido')
+
+    await sock.sendMessage(jid, { text })
+}

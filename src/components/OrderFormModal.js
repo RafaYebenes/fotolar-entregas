@@ -94,10 +94,13 @@ async function handleOrderSubmit(e) {
     formData.append('telefono', clientPhone);
 
     const fotos = [];
+    let totalPrice = 0;
     state.files.forEach((item, index) => {
         const seq = (index + 1).toString().padStart(3, '0');
         const cod_foto = `${orderCode}_${seq}`;
-        
+
+        totalPrice += getUnitPrice(item.size) * item.quantity;
+
         fotos.push({
             cod_foto,
             cantidad: item.quantity,
@@ -113,6 +116,7 @@ async function handleOrderSubmit(e) {
     });
 
     formData.append('fotos', JSON.stringify(fotos));
+    formData.append('totalPrice', totalPrice.toFixed(2));
 
     updateLoaderProgress(20, 'Subiendo fotos al servidor...');
 

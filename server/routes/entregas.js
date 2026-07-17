@@ -1,8 +1,8 @@
 import { Router } from 'express'
 import multer from 'multer'
 import archiver from 'archiver'
-import { sendZip, getStatus } from '../services/whatsappService.js'
-import { buildWhatsAppMessage, buildInstructionsText } from '../utils/whatsappHelper.js'
+import { sendZip, sendTextMessage, getStatus } from '../services/whatsappService.js'
+import { buildWhatsAppMessage, buildInstructionsText, buildClientConfirmationMessage, toWhatsAppJid } from '../utils/whatsappHelper.js'
 
 const router = Router()
 const upload = multer({ storage: multer.memoryStorage() })
@@ -28,6 +28,7 @@ router.post('/whatsapp', upload.array('files'), async (req, res) => {
     const nombre = req.body?.nombre || ''
     const telefono = req.body?.telefono || ''
     const fotos = req.body?.fotos || null
+    const totalPrice = req.body?.totalPrice || null
 
     let nota = null
     let instructionsContent = null
@@ -82,12 +83,26 @@ router.post('/whatsapp', upload.array('files'), async (req, res) => {
         return res.status(500).json({ ok: false, error: 'SEND_FAILED', mensaje: 'Error al enviar el archivo. Inténtalo de nuevo.' })
     }
 
+    // Enviar confirmación al cliente desde el número de Fotolar (best-effort, no bloquea la respuesta)
+    let clienteNotificado = false
+    if (telefono) {
+        try {
+            const clientJid = toWhatsAppJid(telefono)
+            const mensajeCliente = buildClientConfirmationMessage({ cod_reserva, nombre, precio: totalPrice })
+            await sendTextMessage(clientJid, mensajeCliente)
+            clienteNotificado = true
+        } catch (err) {
+            console.error('[WA] Error al notificar al cliente:', err)
+        }
+    }
+
     const totalMB = (files.reduce((acc, f) => acc + f.size, 0) / 1024 / 1024).toFixed(1)
     res.json({
         ok: true,
         mensaje: `${parts.length > 1 ? `${parts.length} ZIPs enviados` : 'ZIP enviado'} correctamente al WhatsApp de empresa`,
         partes: parts.length,
         tamañoTotal: `${totalMB} MB`,
+        clienteNotificado,
         timestamp: now.toISOString()
     })
 })

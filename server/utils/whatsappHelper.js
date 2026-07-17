@@ -62,3 +62,52 @@ export function buildInstructionsText(datos) {
 
     return lines.join('\n');
 }
+
+/**
+ * Builds the client-facing confirmation message sent once the order has
+ * been registered (received on the Fotolar WhatsApp number).
+ *
+ * @param {Object} datos
+ * @param {string} datos.cod_reserva
+ * @param {string} datos.nombre
+ * @param {number|string} datos.precio - Total amount to pay, in euros.
+ * @returns {string} Formatted confirmation message
+ */
+export function buildClientConfirmationMessage(datos) {
+    if (!datos) return '';
+    const { cod_reserva = '', nombre = '', precio } = datos;
+    const saludo = (nombre || '').trim() ? `Hola ${nombre.trim()},` : 'Hola,';
+    const precioNum = Number(precio);
+    const precioTxt = Number.isFinite(precioNum) ? `${precioNum.toFixed(2).replace('.', ',')} €` : null;
+
+    const lines = [
+        `${saludo} tu pedido en *Fotolar* ha quedado registrado ✅`,
+        '',
+        `🏷️ Código de pedido: ${(cod_reserva || '').trim()}`
+    ];
+
+    if (precioTxt) {
+        lines.push(`💰 Importe a pagar: ${precioTxt}`);
+    }
+
+    lines.push('', 'Muestra este código en el mostrador de la tienda para recoger tus fotos. ¡Gracias por confiar en nosotros!');
+
+    return lines.join('\n');
+}
+
+/**
+ * Normalizes a local phone number into a WhatsApp JID, prepending the
+ * default country code when the number doesn't already include one.
+ *
+ * @param {string} phone - Raw phone number (e.g. "600123456").
+ * @param {string} [defaultCountryCode] - Country code without '+' (e.g. "34").
+ * @returns {string|null} JID (e.g. "34600123456@s.whatsapp.net") or null if invalid.
+ */
+export function toWhatsAppJid(phone, defaultCountryCode = process.env.WA_COUNTRY_CODE || '34') {
+    if (!phone) return null;
+    const digits = String(phone).replace(/\D/g, '');
+    if (!digits) return null;
+
+    const withCountryCode = digits.length <= 9 ? `${defaultCountryCode}${digits}` : digits;
+    return `${withCountryCode}@s.whatsapp.net`;
+}

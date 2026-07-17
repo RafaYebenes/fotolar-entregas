@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { buildWhatsAppMessage, buildInstructionsText } from '../utils/whatsappHelper.js';
+import { buildWhatsAppMessage, buildInstructionsText, buildClientConfirmationMessage, toWhatsAppJid } from '../utils/whatsappHelper.js';
 
 function runTests() {
     console.log('Running WhatsApp helper tests...');
@@ -46,6 +46,30 @@ function runTests() {
     const emptyResultInstructions = buildInstructionsText({});
     assert.strictEqual(emptyResultInstructions, '\n\n', 'Empty data should match basic skeleton');
     console.log('Test 4: Empty data for instructions text - PASSED');
+
+    // Test 5: buildClientConfirmationMessage includes order code and price
+    const confirmationMsg = buildClientConfirmationMessage({ cod_reserva: 'FL-1234', nombre: 'Juan', precio: 12.5 });
+    assert.ok(confirmationMsg.includes('FL-1234'), 'Confirmation message should include order code');
+    assert.ok(confirmationMsg.includes('12,50 €'), 'Confirmation message should include formatted price');
+    assert.ok(confirmationMsg.includes('Juan'), 'Confirmation message should include client name');
+    console.log('Test 5: Client confirmation message includes code and price - PASSED');
+
+    // Test 6: buildClientConfirmationMessage without price omits price line
+    const confirmationNoPrice = buildClientConfirmationMessage({ cod_reserva: 'FL-1234' });
+    assert.ok(!confirmationNoPrice.includes('Importe a pagar'), 'Confirmation message should omit price line when not provided');
+    console.log('Test 6: Client confirmation message omits price when missing - PASSED');
+
+    // Test 7: toWhatsAppJid prepends default country code to local numbers
+    assert.strictEqual(toWhatsAppJid('612345678', '34'), '34612345678@s.whatsapp.net', 'Should prepend country code to 9-digit local number');
+    console.log('Test 7: toWhatsAppJid prepends country code - PASSED');
+
+    // Test 8: toWhatsAppJid keeps numbers that already include a country code
+    assert.strictEqual(toWhatsAppJid('34612345678', '34'), '34612345678@s.whatsapp.net', 'Should keep number unchanged when already including country code');
+    console.log('Test 8: toWhatsAppJid keeps existing country code - PASSED');
+
+    // Test 9: toWhatsAppJid returns null for empty input
+    assert.strictEqual(toWhatsAppJid(''), null, 'Should return null for empty phone');
+    console.log('Test 9: toWhatsAppJid returns null for empty input - PASSED');
 
     console.log('All tests passed successfully!');
 }
