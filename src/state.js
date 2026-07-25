@@ -1,3 +1,5 @@
+import { isAllowedFile, isImageFile } from './utils/fileType.js';
+
 // Configuración de Precios de Impresión (en Euros por unidad — precios base fotolar.es)
 export const SIZE_PRICES = {
     '9x13':  0.50,
@@ -63,12 +65,13 @@ export function getState() {
 
 export function addFiles(fileList) {
     let filesAdded = 0;
-    
+    const rejected = [];
+
     for (let i = 0; i < fileList.length; i++) {
         const item = fileList[i];
-        
+
         let file, size = '10x15', quantity = 1;
-        
+
         if (item instanceof File) {
             file = item;
         } else if (item && item.file instanceof File) {
@@ -78,20 +81,27 @@ export function addFiles(fileList) {
         } else {
             continue;
         }
-        
-        // Validar que sea una imagen
-        if (!file.type.startsWith('image/')) continue;
-        
+
+        // Bloquear ZIPs, ejecutables u otros ficheros no admitidos: solo imágenes, PDF y Word
+        if (!isAllowedFile(file)) {
+            rejected.push(file.name);
+            continue;
+        }
+
+        const isPhoto = isImageFile(file);
+
         // Crear objeto local
         const id = Date.now() + '-' + Math.random().toString(36).substr(2, 9);
         const previewUrl = URL.createObjectURL(file);
-        
+
         appState.files.push({
             id: id,
             file: file,
             previewUrl: previewUrl,
             name: file.name,
-            size: size,
+            isPhoto: isPhoto,
+            // El tamaño de impresión solo aplica a fotos; el resto de archivos no lo llevan
+            size: isPhoto ? size : null,
             quantity: quantity
         });
         filesAdded++;
@@ -100,6 +110,8 @@ export function addFiles(fileList) {
     if (filesAdded > 0) {
         notify();
     }
+
+    return { added: filesAdded, rejected };
 }
 
 export function deleteFile(id) {

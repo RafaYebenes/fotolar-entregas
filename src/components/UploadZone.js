@@ -2,6 +2,11 @@ import { addFiles, subscribe } from '../state.js';
 import { generateDemoFiles } from '../utils/sampleGenerator.js';
 import { showLoader, updateLoaderProgress, hideLoader } from './LoaderOverlay.js';
 
+function warnRejectedFiles(rejected) {
+    if (!rejected || rejected.length === 0) return;
+    alert(`No se han admitido estos archivos por seguridad (solo se permiten imágenes, PDF y Word; no se admiten ZIPs ni ejecutables):\n${rejected.join('\n')}`);
+}
+
 export function initUploadZone() {
     const elWelcomeSection = document.getElementById('welcome-section');
     const elDropZone = document.getElementById('drop-zone');
@@ -16,7 +21,8 @@ export function initUploadZone() {
     
     elFileInput.addEventListener('change', (e) => {
         if (e.target.files.length > 0) {
-            addFiles(e.target.files);
+            const result = addFiles(e.target.files);
+            warnRejectedFiles(result.rejected);
             // Reset del input para permitir subir el mismo archivo después
             elFileInput.value = '';
         }
@@ -36,7 +42,8 @@ export function initUploadZone() {
         e.preventDefault();
         elDropZone.classList.remove('dragover');
         if (e.dataTransfer.files.length > 0) {
-            addFiles(e.dataTransfer.files);
+            const result = addFiles(e.dataTransfer.files);
+            warnRejectedFiles(result.rejected);
         }
     });
 

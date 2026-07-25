@@ -1,10 +1,13 @@
 import { SIZE_PRICES, deleteFile, updateFileSize, updateFileQuantity, getUnitPrice } from '../state.js';
+import { getFileTypeLabel } from '../utils/fileType.js';
 
 export function createPhotoCard(item) {
     const card = document.createElement('div');
     card.className = 'photo-card';
     card.setAttribute('data-id', item.id);
-    
+
+    const isImage = item.isPhoto !== undefined ? item.isPhoto : (item.file ? item.file.type.startsWith('image/') : true);
+
     const unitPrice = getUnitPrice(item.size);
     const price = unitPrice * item.quantity;
     
@@ -20,7 +23,9 @@ export function createPhotoCard(item) {
 
     card.innerHTML = `
         <div class="photo-preview-container">
-            <img src="${item.previewUrl}" alt="${item.name}" class="photo-preview">
+            ${isImage
+                ? `<img src="${item.previewUrl}" alt="${item.name}" class="photo-preview">`
+                : `<div class="photo-preview photo-preview-file">📄</div>`}
         </div>
         <div class="photo-config">
             <div class="photo-meta">
@@ -28,6 +33,7 @@ export function createPhotoCard(item) {
                 <button type="button" class="btn-delete-photo" title="Eliminar foto">×</button>
             </div>
             <div class="config-rows">
+                ${isImage ? `
                 <div class="select-wrapper">
                     <label>Tamaño</label>
                     <select class="select-input size-select">
@@ -41,7 +47,11 @@ export function createPhotoCard(item) {
                         <option value="30x30" ${item.size === '30x30' ? 'selected' : ''}>30x30 cm (${p30x30.toFixed(2).replace('.', ',')}€)</option>
                         <option value="30x40" ${item.size === '30x40' ? 'selected' : ''}>30x40 cm (${p30x40.toFixed(2).replace('.', ',')}€)</option>
                     </select>
-                </div>
+                </div>` : `
+                <div class="file-type-wrapper">
+                    <label>Tipo de archivo</label>
+                    <span class="file-type-badge">${getFileTypeLabel(item.name)}</span>
+                </div>`}
             </div>
             <div class="quantity-section">
                 <span class="item-price">${price.toFixed(2).replace('.', ',')} €</span>
@@ -61,9 +71,11 @@ export function createPhotoCard(item) {
     });
 
     const selectSize = card.querySelector('.size-select');
-    selectSize.addEventListener('change', (e) => {
-        updateFileSize(item.id, e.target.value);
-    });
+    if (selectSize) {
+        selectSize.addEventListener('change', (e) => {
+            updateFileSize(item.id, e.target.value);
+        });
+    }
 
     const btnMinus = card.querySelector('.btn-qty-minus');
     btnMinus.addEventListener('click', () => {
